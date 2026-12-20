@@ -1,0 +1,11 @@
+{
+  "kind": "channel",
+  "channel": "vorschau",
+  "version": "0.9.16",
+  "file": "winfleet-0.9.16.zip",
+  "url": "https://github.com/Schlotti73/WinFleet-Releases/releases/download/v0.9.16/winfleet-0.9.16.zip",
+  "size": 271527006,
+  "sha256": "b1a155cc157fcf7b9cd21325c94ad73d14076324a1ff09ea0e24acd43b2642c3",
+  "created": "2026-12-20T16:12:17Z",
+  "notes": "Server-Update per Klick, Menü und Einrichtungsassistent, Notfallschlüssel"
+}
