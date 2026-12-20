@@ -1,0 +1,6 @@
+# Knopf „Sponsor“ auf der GitHub-Seite (E32). Den PayPal-Link nennt der
+# Herausgeber noch; bis dahin bleibt die Zeile auskommentiert, denn GitHub
+# lehnt eine ungültige Adresse ab. Derselbe Link kommt beim Bauen mit
+# tools/release build -support-url in Webinterface und Menü.
+#
+# custom: ["https://www.paypal.com/donate/?hosted_button_id=<ID>"]

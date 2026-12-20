@@ -1,0 +1,52 @@
+WinFleet – Lizenz zur Nutzung
+
+Copyright (c) 2026 Schlotti73, Herausgeber von WinFleet
+https://github.com/Schlotti73/WinFleet-Releases
+
+1. Nutzung
+   WinFleet darf kostenlos genutzt werden, privat und in Firmen, Vereinen
+   und Behörden, auf beliebig vielen Rechnern.
+
+2. Weitergabe
+   WinFleet darf weitergegeben werden, aber nur unverändert und vollständig,
+   also das Paket winfleet-<version>.zip so, wie es veröffentlicht wurde,
+   samt Signaturen, dieser Lizenz und DRITTANBIETER.txt. Für die Weitergabe
+   darf kein Entgelt verlangt werden.
+
+3. Keine Änderungen
+   Die Programmdateien dürfen nicht verändert, zurückentwickelt oder in
+   veränderter Form weitergegeben werden, soweit das Gesetz dies nicht
+   ausdrücklich erlaubt. Der Quellcode ist nicht öffentlich.
+
+4. Keine Gewähr
+   WinFleet wird so überlassen, wie es ist, ohne jede Gewähr für Eignung,
+   Fehlerfreiheit oder Verfügbarkeit. WinFleet greift in die Verwaltung von
+   Windows-Rechnern ein (Updates, Programme, Neustarts). Jeder Einsatz
+   erfolgt auf eigenes Risiko; vor dem Einsatz bitte an wenigen Rechnern
+   prüfen und Sicherungen anlegen.
+
+5. Haftung
+   Da WinFleet unentgeltlich überlassen wird, haftet der Herausgeber nur für
+   Vorsatz und grobe Fahrlässigkeit. Die Haftung für Schäden aus der
+   Verletzung des Lebens, des Körpers oder der Gesundheit und nach dem
+   Produkthaftungsgesetz bleibt unberührt.
+
+6. Bestandteile anderer
+   Mitgelieferte Bestandteile anderer Hersteller (Go und Go-Module,
+   PowerShell 7, Microsoft.WinGet.Client) stehen unter ihren eigenen
+   Lizenzen; sie stehen in DRITTANBIETER.txt. Für sie gelten diese Lizenzen,
+   nicht die Punkte 2 und 3.
+
+7. Freiwillige Unterstützung
+   Zahlungen über den Link „Unterstützen“ sind freiwillige Zuwendungen. Sie
+   begründen keinen Anspruch auf Leistungen, Hilfe, Updates oder bestimmte
+   Funktionen.
+
+8. Recht
+   Es gilt deutsches Recht.
+
+
+Short summary in English: WinFleet is free to use, including commercially.
+You may redistribute it only unchanged and complete, free of charge. No
+modification or reverse engineering. Provided "as is" without warranty; use
+at your own risk. The German text above is the binding version.
