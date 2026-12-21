@@ -1,0 +1,215 @@
+# WinFleet: Kurzanleitung
+
+Für Admins, die WinFleet einrichten und betreiben. Gilt für WinFleet 0.9.17 und neuer; was erst ab einer späteren Version gilt, steht dabei.
+
+WinFleet besteht aus einem Server unter Windows und einem Agent auf jedem PC. Der Agent läuft als Dienst unter SYSTEM und holt sich Aufträge beim Server ab. Der Server kann nur Befehle aus einer festen Liste schicken, nie eigenen Code. Neue Versionen nimmt ein PC nur an, wenn sie mit dem Release-Schlüssel des Herausgebers signiert sind.
+
+Alles Wichtige geht über das **Menü** des Servers und das Webinterface. Das Menü startet beim ersten Mal per Doppelklick auf `winfleet-server.exe`, danach über **WinFleet-Verwaltung** im Startmenü. Später immer diesen Weg nehmen, nicht die Datei im Download-Ordner: Updates gehen nur aus der Programmdatei des Dienstes (ab 0.9.18 weist das Menü darauf hin). Die Befehle für PowerShell stehen für Versierte im Anhang.
+
+## 1. Was du brauchst
+
+| Teil | Datei | Herkunft |
+|---|---|---|
+| Paket | `winfleet-<version>.zip` mit Server, Agent, Setup (MSI), Laufzeitpaket, Signaturen, `LICENSE.txt` und `DRITTANBIETER.txt` | [WinFleet-Releases](https://github.com/Schlotti73/WinFleet-Releases), Abschnitt **Releases**, die neueste Version |
+| Setup für die PCs | `winfleet-agent-<version>.msi` | im Webinterface unter **Beitritts-Tokens**, sobald der Agent freigegeben ist |
+
+- **Server:** ein Windows-Rechner (x64), der dauerhaft läuft, mit festem Namen im Netz. Ein Alias wie `winfleet.firma.lan` ist besser als der Rechnername: Die PCs merken sich die Adresse beim Beitritt, mit dem Alias kann der Server später umziehen.
+- **PCs:** Windows 11 x64 mit winget (App Installer). Auf anderen Systemen bricht das Setup ab.
+- **Netz:** Die PCs erreichen den Server auf TCP 8443, Admins das Webinterface auf TCP 8444. WinFleet ist für das LAN gedacht, nicht für Zugriff von außen.
+
+Wer ganz sicher gehen will, vergleicht vor dem Entpacken den SHA-256 des Pakets mit dem Wert in der Beschreibung der Version auf GitHub (`Get-FileHash .\winfleet-<version>.zip` in PowerShell). Den Inhalt prüft der Server ohnehin: Agent, Setup und spätere Updates nimmt er nur mit gültiger Signatur an.
+
+## 2. Server einrichten
+
+1. Das Paket in einen Ordner entpacken, etwa `Downloads\winfleet-<version>` (Rechtsklick auf die Zip-Datei → **Alle extrahieren**).
+2. `winfleet-server.exe` doppelklicken und die Rückfrage der Benutzerkontensteuerung mit **Ja** bestätigen. Weil auf dem Rechner noch kein Server läuft, startet der **Einrichtungsassistent**. Warnt Windows vor einer unbekannten App, über **Weitere Informationen** → **Trotzdem ausführen** starten.
+3. **Neuen Server einrichten** wählen (oder **aus einer Sicherung wiederherstellen**, Abschnitt 6).
+4. **Namen** festlegen. Der Assistent schlägt `winfleet.<domäne>`, den vollen Rechnernamen, den Rechnernamen und die IP-Adressen vor. Der erste Name ist wichtig: Die PCs merken ihn sich dauerhaft. Gibt es den Alias im DNS noch nicht, die IT bitten, ihn auf diesen Rechner zeigen zu lassen, oder den Rechnernamen an die erste Stelle setzen. Ohne eigenes DNS (etwa in einem kleinen Büro oder einer Testumgebung) den Rechnernamen nehmen und vorher auf einem PC prüfen, dass er ihn findet: In der Eingabeaufforderung zeigt `ping <Rechnername>` in der ersten Zeile die IP-Adresse des Servers. Dass danach keine Antwort kommt, ist normal, denn die Firewall von Windows blockt Ping.
+5. Der Assistent kopiert das Programm nach `C:\Program Files\WinFleet\`, legt **WinFleet-Verwaltung** im Startmenü an, öffnet die Firewall für 8443 und 8444, richtet den Dienst ein und wartet, bis der Server läuft. Der Server legt dabei die eigene Zertifizierungsstelle (CA), die Datenbank und den TOTP-Schlüssel an und schützt den Datenordner `C:\ProgramData\WinFleet\data`.
+6. Auf dem Desktop liegt danach **WinFleet-Einrichtung.txt** mit Adresse, Fingerabdruck der CA und dem einmaligen Link für das erste Konto. Den Fingerabdruck notieren; er dient später zum Vergleich nach einer Wiederherstellung.
+7. Der Assistent bietet noch an: den Agent aus dem Paket zu importieren und freizugeben (dann bietet die Token-Seite sofort das Setup an), das CA-Zertifikat für die Admin-PCs auf den Desktop zu legen und die Sicherung einzurichten (Abschnitt 5). Alles drei ist empfohlen.
+
+Danach startet das Menü. Später kommt man über **WinFleet-Verwaltung** im Startmenü hinein.
+
+## 3. Erstes Konto und Browser
+
+1. Den Link aus **WinFleet-Einrichtung.txt** im Browser öffnen, auf dem Server oder einem Admin-PC. Name und Passwort (mindestens 12 Zeichen) festlegen und den QR-Code mit einer Authenticator-App scannen (etwa Microsoft Authenticator oder Google Authenticator). Die Wiederherstellungscodes ausdrucken oder im Passwortmanager ablegen: Ohne Handy sind sie der einzige Weg ins Konto. Danach die Datei löschen; der Link ist wie ein Passwort.
+2. Weitere Admins bekommen einen eigenen Link: Menü → **Admin einladen**. Jedes Konto hat volle Rechte. Derselbe Punkt ist der Notzugang, wenn niemand mehr hineinkommt.
+
+**Browserwarnung:** Das Webinterface nutzt ein Zertifikat der eigenen CA. Bis es eingetragen ist, warnt der Browser; für den ersten Besuch kann man die Warnung mit **Erweitert** → **Weiter zu …** übergehen. Damit sie verschwindet: Menü → **Adressen und CA-Zertifikat** → `winfleet-ca.cer` auf den Desktop legen, auf jeden Admin-PC kopieren, doppelklicken, **Zertifikat installieren**, **Lokaler Computer**, **Vertrauenswürdige Stammzertifizierungsstellen**. Nur auf Admin-PCs: Diese CA kann Zertifikate für beliebige Namen ausstellen, und wer `ca.key` hätte, könnte sich dort als beliebige Webseite ausgeben. `ca.key` verlässt den Server nur in verschlüsselten Sicherungen.
+
+## 4. PCs aufnehmen
+
+1. Im Webinterface unter **Beitritts-Tokens** das Setup herunterladen. Die Seite bietet das MSI der freigegebenen Version an, mit SHA-256. Der Server liefert es nur aus, wenn es zu seinem signierten Manifest passt, und vermerkt jeden Download als `setup.download` im **Audit-Log**. Vor der ersten Installation einer neuen Version den SHA-256 auf der Seite mit dem Wert in der Beschreibung der Version auf GitHub vergleichen. Wer ganz sicher gehen will, prüft auch die geladene Datei selbst, denn ein übernommener Server könnte seine eigene Anzeige fälschen: `Get-FileHash .\winfleet-agent-<version>.msi` in PowerShell.
+
+2. Ein Token erstellen. Es gilt für genau einen PC und standardmäßig 24 Stunden. Die Seite zeigt den fertigen Aufruf mit Dateinamen, Adresse, Fingerabdruck und Token, aber nur dieses eine Mal: Der Server speichert das Token nur als Hash. Wer den PC später einrichtet, sichert das Token; den Befehl dazu zeigt die Seite dauerhaft als **Befehl für den PC (Vorlage)** mit dem Platzhalter `<TOKEN>`. Ist ein Token verloren, es in der Liste zurückziehen und ein neues erstellen.
+3. Auf dem PC: das MSI in den Ordner **Downloads** legen. Am einfachsten öffnet man das Webinterface gleich auf dem PC und lädt es dort; dann landet es von selbst in **Downloads**. PowerShell als Administrator öffnen (Rechtsklick auf **Start** → **Terminal (Administrator)**) und den Aufruf von der Token-Seite einfügen. Er sucht das MSI im aktuellen Ordner und in **Downloads** und sieht so aus:
+
+   ```powershell
+   $msi = Get-ChildItem -Path ., "$env:USERPROFILE\Downloads" -Filter 'winfleet-agent-<version>.msi' -ErrorAction SilentlyContinue | Select-Object -First 1
+   if (-not $msi) { throw 'winfleet-agent-<version>.msi nicht gefunden. …' }
+   $p = Start-Process msiexec -Wait -PassThru -ArgumentList @(
+     '/i', "`"$($msi.FullName)`"",
+     'SERVER=https://winfleet.firma.lan:8443', 'CAFP=<Fingerabdruck>', 'TOKEN=<Token>',
+     '/qn', '/l*v', "`"$env:TEMP\winfleet-msi.log`"")
+   $p.ExitCode        # 0 = gelungen
+   ```
+
+   Bis 0.9.17 zeigt die Token-Seite den Aufruf ohne die Suche: Dann vorher in den Ordner des MSI wechseln (`cd $env:USERPROFILE\Downloads`). Enthält der Benutzername ein Leerzeichen, scheitert dieser ältere Aufruf mit Exitcode 1639; dann den Aufruf von oben nehmen.
+
+   Mit `/qn` zeigt `msiexec` keinen Fehler an; deshalb Exitcode und Log. Bei 1603 nennen die Zeilen mit `WinFleet:` im Log den Grund, etwa ein Token im falschen Format oder einen Server, der nicht erreichbar ist. Das Token steht nicht im Installationslog. Der Agent prüft die CA gegen den Fingerabdruck, bevor er das Token sendet.
+4. Nach ein bis zwei Minuten erscheint der PC unter **PCs**. Gleich nach dem Beitritt lädt er oft veraltete Defender-Definitionen nach; der erste Auftrag wartet dann kurz.
+5. PCs in Gruppen einteilen und unter **Einstellungen** Wartungsfenster und Neustart-Regeln festlegen. Die Fenster der Gruppen gestaffelt legen, damit ein fehlerhaftes Update nicht alle PCs zugleich trifft. Eine eigene Gruppe für einige Test-PCs ist die erste Stufe für neue Agent-Versionen (Abschnitt 8).
+
+**PC entfernen oder sperren:** PC-Detail → **Sperren**. Das Zertifikat gilt ab sofort nicht mehr, offene Aufträge werden abgebrochen. Für einen neuen Beitritt braucht der PC ein neues Token. Gesperrte PCs blendet die Liste aus; **gesperrte anzeigen** im Filter holt sie zurück. Erst ein gesperrter PC lässt sich im PC-Detail mit **PC löschen** ganz entfernen, mit Aufträgen, Läufen, Inventar und eigenen Einstellungen; das Audit-Log bleibt. Den Agent auf dem PC selbst entfernt das nicht: dort unter Einstellungen → Apps deinstallieren.
+
+**Neuer PC mit gleichem Namen:** Jeder Beitritt ergibt einen neuen Eintrag mit eigener ID, auch beim selben Namen. Gruppe und PC-eigene Einstellungen kommen nicht vom alten Eintrag mit; beides neu setzen.
+
+## 5. Sicherung
+
+Eine Sicherung enthält Datenbank, CA, TOTP-Schlüssel und Releases, also alles für einen neuen Server, den die PCs ohne Neuinstallation annehmen. Sie ist mit einer Passphrase verschlüsselt.
+
+1. Menü → **Sicherung einrichten**: Passphrase festlegen (mindestens 12 Zeichen) und zusätzlich im Passwortmanager ablegen; ohne sie lässt sich keine Sicherung öffnen. Danach den Ordner für die tägliche Sicherung angeben. Er darf nicht im Datenordner und nicht auf dessen Datenträger liegen; am besten eine Freigabe. Die Dateien regelmäßig zusätzlich außer Haus kopieren.
+2. Der Dienst sichert täglich ab 03:00, holt einen verpassten Termin nach dem Start nach, versucht es nach einem Fehlschlag stündlich erneut und behält 14 Stände. Ältere löscht er selbst, aber nur seine eigenen (`winfleet-JJJJMMTT-HHMMSS.wfbak`).
+3. Am nächsten Morgen prüfen: Im **Audit-Log** steht `server.backup` vom Nutzer `dienst`, ein Fehlschlag als `server.backup-failed`. Die Seite **Speicher** zeigt den Stand. Ist die letzte Sicherung älter als 2 Tage, erscheint „Serversicherung veraltet“ unter „Braucht Aufmerksamkeit“.
+4. Vor einem Eingriff von Hand: Menü → **Jetzt sichern**.
+5. Mail bei Problemen (empfohlen), etwa bei überfälliger Sicherung, einem verfügbaren Update oder einem gescheiterten Server-Update: einrichten im Anhang, `notify-mail`.
+
+## 6. Wiederherstellung
+
+**Auf einem neuen Rechner:** Paket entpacken, `winfleet-server.exe` doppelklicken, im Assistenten **Server aus einer Sicherung wiederherstellen** wählen und die `.wfbak` ins Fenster ziehen. Die Passphrase wird abgefragt. Bei den Namen dieselben wie beim alten Server angeben, zuerst den Alias.
+
+**Auf demselben Server:** Menü → **Wiederherstellen aus einer Sicherung**. Der Dienst wird kurz gestoppt; der jetzige Datenordner bleibt umbenannt daneben liegen (`data.vor-wiederherstellung-…`) und kann gelöscht werden, wenn alles läuft.
+
+Danach:
+
+1. Den angezeigten Fingerabdruck der CA mit dem notierten vergleichen.
+2. Den Alias im DNS auf den neuen Server zeigen lassen. Die PCs verbinden sich mit der Adresse aus ihrem Beitritt.
+3. Menü → **Sicherung einrichten** und die Passphrase erneut setzen, denn sie gehört nicht zur Sicherung. Zeitplan und Mail kommen mit der Sicherung zurück.
+4. Unter **PCs** prüfen, ob sich alle PCs wieder melden (spätestens nach ein paar Minuten).
+
+## 7. Geheimnisse
+
+| Was | Wo | Was passiert ohne |
+|---|---|---|
+| Passphrase der Sicherung | Passwortmanager und versiegelt auf Papier | Sicherungen sind wertlos |
+| Sicherungsdateien | Sicherungsziel und außer Haus | Bei Verlust des Servers müssen alle PCs neu beitreten |
+| CA-Schlüssel und TOTP-Schlüssel | nur im Datenordner des Servers und in den Sicherungen | wie oben |
+| TOTP und Wiederherstellungscodes | Authenticator-App und Passwortmanager jedes Admins | Ein anderer Admin muss ein neues Konto einladen |
+| `WinFleet-Einrichtung.txt` | nur bis zum ersten Konto auf dem Desktop, danach löschen | Wer den Link hat, kann ein Konto mit vollen Rechten anlegen, solange er gilt |
+
+Einen Release-Schlüssel braucht ein Admin nicht: Signiert wird beim Herausgeber, der Server prüft nur. Der Menüpunkt **Agent-Version hier am Server signieren** ist allein für den Herausgeber gedacht.
+
+## 8. Laufender Betrieb
+
+- **Admin verlässt das Team oder Handy verloren:** Menü → **Konto sperren oder entsperren**; alle Sitzungen enden sofort.
+- **Etwas stimmt nicht:** Menü → **Zustand prüfen** zeigt Dienst, Ports, PCs, Update und Befunde der Datensicherung. Für eine Fehlermeldung Menü → **Diagnosepaket erstellen**: Es zeigt vorher, was drin ist, und enthält weder Datenbank noch Schlüssel noch Tokens. Es enthält aber Protokolle mit Namen und IP-Adressen der PCs; vor dem Anhängen an eine öffentliche Meldung auf GitHub durchsehen.
+- **Neue Agent-Version in Stufen verteilen:**
+  1. Unter **Agent-Versionen** zuerst an die Gruppe mit den Test-PCs.
+  2. An alle erst, wenn auf jedem Test-PC danach ein Lauf im Wartungsfenster ohne neue Fehler fertig ist, meist am nächsten Tag.
+  3. Bei einem dringenden Sicherheitsupdate genügt derselbe Tag, wenn auf mindestens einem Test-PC ein Lauf von Hand (**Jetzt ausführen**) fertig ist.
+
+  WinFleet setzt diese Regel nicht selbst durch; sie liegt beim Admin. Eine Version, die den Server nicht innerhalb von 5 Minuten erreicht, setzt der PC selbst zurück.
+- **Server aktualisieren:** Der Server sucht einmal am Tag nach einem neuen Paket, lädt es nach `data\updates\` und prüft Signatur und Prüfsummen. Ist eines da, steht in der **Übersicht** „WinFleet … ist verfügbar“. Unter **Server-Update** stehen Inhalt und Hinweise; **Jetzt installieren** importiert Agent, Laufzeitpaket und Setup (freigeben weiter unter **Agent-Versionen**) und tauscht den Server: Dienst stoppen, Datenbank und Programm sichern, neues Programm, Dienst starten. Antwortet der neue Server nicht binnen 2 Minuten, springt er von allein zurück, samt Datenbank. Das Webinterface ist dabei etwa eine Minute nicht erreichbar. Installiert wird nie von allein.
+
+  Unter **Server-Update** lassen sich die Suche abschalten, der Kanal wählen (vor 1.0.0 gibt es nur `vorschau`) und eine andere Quelle eintragen, für einen Server ohne Internet etwa `\\nas\winfleet` mit `vorschau.json`, `.sig` und dem Paket darin. Ein Proxy kommt aus `HTTPS_PROXY` des Dienstes. Die Abfrage schickt nichts über den Server mit.
+
+  Im Menü: **Update installieren**, **Nach Updates suchen**, **Update aus Datei übernehmen** (für einen Server ohne Internet: Zip vom Stick ins Fenster ziehen) und **Vorige Version wiederherstellen**. Aufbewahrt wird nur die vorige Version. Der Rücksprung stellt die Datenbank nur zurück, wenn das Update sie geändert hat, und sagt vorher, dass alles seit dem Update verloren geht. Das Protokoll eines Tauschs steht in `data\log\update.log`, das Ergebnis im Audit-Log (`update.install`, `update.done`, `update.rollback`, `update.revert`). Unter Linux und in Docker sucht der Server nur und meldet; die Datei bzw. das Image tauscht man von Hand.
+- **Log des Servers:** `C:\ProgramData\WinFleet\data\log\server.log` (zusammen höchstens 10 MB). **Log eines PCs:** `C:\ProgramData\wus\log\agent.log`.
+- **Was WinFleet nicht verwaltet:** Programme, die nur für einen Benutzer installiert sind, und Apps aus dem Microsoft Store.
+
+## Anhang: Kommandozeile für Versierte
+
+Alle Punkte des Menüs gibt es auch als Befehl, in einer PowerShell als Administrator. `winfleet-server` ohne Argumente in der Konsole zeigt alle Befehle; `winfleet-server menu` startet das Menü.
+
+```powershell
+Set-Alias wfs 'C:\Program Files\WinFleet\winfleet-server.exe'
+$data = 'C:\ProgramData\WinFleet\data'
+```
+
+Alle Befehle brauchen `-data $data` und eine Konsole als Administrator, weil der Datenordner sonst nicht lesbar ist. `Set-Alias` und `$data` gelten nur in der aktuellen Konsole.
+
+### Server von Hand einrichten (statt Assistent)
+
+1. Programmdatei in einen geschützten Ordner kopieren. Der Dienst läuft als SYSTEM; `install` lehnt einen Ordner ab, den andere beschreiben können.
+
+   ```powershell
+   New-Item -ItemType Directory 'C:\Program Files\WinFleet' | Out-Null
+   Copy-Item .\winfleet-server.exe 'C:\Program Files\WinFleet\'
+   ```
+
+2. Firewall öffnen:
+
+   ```powershell
+   New-NetFirewallRule -DisplayName 'WinFleet Agents' -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Allow
+   New-NetFirewallRule -DisplayName 'WinFleet Webinterface' -Direction Inbound -Protocol TCP -LocalPort 8444 -Action Allow
+   ```
+
+3. Dienst einrichten, mit allen Namen und IPs; der Alias zuerst:
+
+   ```powershell
+   wfs install -data $data -names winfleet.firma.lan,srv01,192.168.10.5
+   wfs fingerprint -data $data
+   ```
+
+4. Release importieren und freigeben (aus dem entpackten Paket). Liegen `setup-<version>.json` mit `.sig` und das MSI im Ordner, übernimmt der Import auch das Setup:
+
+   ```powershell
+   wfs release import -data $data D:\Pfad\zu\winfleet-<version>
+   wfs release approve -data $data <version>
+   ```
+
+5. Den einmaligen Einrichtungslink aus dem Log holen, weitere Admins einladen:
+
+   ```powershell
+   Select-String -Path "$data\log\server.log" -Pattern 'setup\?t='
+   wfs invite -data $data -url https://winfleet.firma.lan:8444
+   ```
+
+6. CA-Zertifikat auf einem Admin-PC eintragen:
+
+   ```powershell
+   Copy-Item "$data\ca\ca.pem" \\admin-pc\c$\temp\winfleet-ca.cer        # auf dem Server
+   Import-Certificate -FilePath C:\temp\winfleet-ca.cer -CertStoreLocation Cert:\LocalMachine\Root   # auf dem Admin-PC
+   ```
+
+### Server-Update
+
+```powershell
+wfs paket suchen -data $data            # sofort suchen
+wfs paket status -data $data
+wfs paket install -data $data           # das gefundene Paket
+wfs paket install -data $data E:\winfleet-<version>.zip   # Paket vom Stick
+wfs paket zurueck -data $data           # vorige Version
+```
+
+### Sicherung und Mail
+
+```powershell
+wfs backup-passphrase -data $data
+wfs backup-schedule -data $data -dir E:\WinFleet-Sicherung -keep 14   # -at HH:MM ändert die Uhrzeit
+wfs backup-schedule -data $data                                       # zeigt Uhrzeit, Ziel, Passphrase, letzten Stand
+wfs backup -data $data -out E:\WinFleet-Sicherung\vor-eingriff.wfbak
+wfs notify-mail -data $data -server smtp.firma.lan:587 -from winfleet@firma.lan -to admin@firma.lan -user winfleet
+wfs notify-mail -data $data test
+```
+
+Bei `notify-mail` wird das Passwort des Mailkontos abgefragt und liegt danach nur im Datenordner. Ohne `-security` gilt STARTTLS, bei Port 465 TLS. Die Mail nennt nur Problem, PC-Name und Link, nie Dateinamen. `notify-mail off` schaltet sie ab.
+
+### Wiederherstellen von Hand
+
+Auf dem neuen Server Programm und Firewall wie oben, aber noch keinen Dienst. Dann in einen leeren Ordner wiederherstellen, Fingerabdruck vergleichen und den Dienst mit denselben `-names` einrichten:
+
+```powershell
+wfs restore -in E:\WinFleet-Sicherung\winfleet-20261221-030012.wfbak -data $data
+wfs install -data $data -names winfleet.firma.lan,srv01
+wfs backup-passphrase -data $data
+```
+
+### Konten
+
+```powershell
+wfs user list -data $data
+wfs user disable -data $data <name> Handy verloren
+wfs user enable -data $data <name>
+```

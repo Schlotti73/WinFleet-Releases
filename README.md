@@ -21,6 +21,8 @@ WinFleet hält die Windows-PCs im eigenen Netz aktuell: Windows Update, Programm
 
 Verwaltet wird der Server danach über **WinFleet-Verwaltung** im Startmenü und das Webinterface. Das Menü erklärt jeden Schritt, und jede Seite des Webinterface hat eine Hilfe (Knopf **?**).
 
+Ausführlich, mit Sicherung, Wiederherstellung, Updates und den Befehlen für die Kommandozeile: [Kurzanleitung](Kurzanleitung.md).
+
 ## Echtheit prüfen
 
 Jede Version ist mit dem Release-Schlüssel des Herausgebers signiert. Der Server nimmt Agent, Setup und Updates nur mit gültiger Signatur an, und jeder PC prüft jede neue Agent-Version selbst noch einmal. In der Beschreibung jeder Version stehen die SHA-256-Werte von Paket, Server und Setup (`winfleet-agent-<version>.msi`). Bevor das Setup zum ersten Mal auf PCs geht, den Wert im Webinterface (**Beitritts-Tokens**) mit dem Wert hier vergleichen: Ein übernommener Server könnte auch seine eigene Anzeige fälschen.
