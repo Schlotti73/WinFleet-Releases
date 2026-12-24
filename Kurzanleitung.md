@@ -12,6 +12,7 @@ Alles Wichtige geht über das **Menü** des Servers und das Webinterface. Das Me
 |---|---|---|
 | Paket | `winfleet-<version>.zip` mit Server, Agent, Setup (MSI), Laufzeitpaket, Signaturen, `LICENSE.txt` und `DRITTANBIETER.txt` | [WinFleet-Releases](https://github.com/Schlotti73/WinFleet-Releases), Abschnitt **Releases**, die neueste Version |
 | Setup für die PCs | `winfleet-agent-<version>.msi` | im Webinterface unter **Beitritts-Tokens**, sobald der Agent freigegeben ist |
+| Datensicherung ohne Server lesen, nur im Notfall | `winfleet-restore-<version>.exe` | [WinFleet-Releases](https://github.com/Schlotti73/WinFleet-Releases), neben dem Paket |
 
 - **Server:** ein Windows-Rechner (x64), der dauerhaft läuft, mit festem Namen im Netz. Ein Alias wie `winfleet.firma.lan` ist besser als der Rechnername: Die PCs merken sich die Adresse beim Beitritt, mit dem Alias kann der Server später umziehen.
 - **PCs:** Windows 11 x64 mit winget (App Installer). Auf anderen Systemen bricht das Setup ab.
@@ -65,6 +66,21 @@ Danach startet das Menü. Später kommt man über **WinFleet-Verwaltung** im Sta
 
 **Neuer PC mit gleichem Namen:** Jeder Beitritt ergibt einen neuen Eintrag mit eigener ID, auch beim selben Namen. Gruppe und PC-eigene Einstellungen kommen nicht vom alten Eintrag mit; beides neu setzen.
 
+**Windows neu aufgesetzt, Daten aus der Datensicherung zurück:**
+
+1. Den neuen PC beitreten lassen (oben) und die Sicherung für ihn einschalten.
+2. Den alten Eintrag **sperren**. Seine Stände bleiben erhalten.
+3. Jeden Nutzer einmal am neuen PC anmelden, damit sein Profil da ist.
+4. Im PC-Detail des neuen PCs → Sicherung → **Alter PC …** den alten zuordnen.
+5. Am neuen PC in einer PowerShell als Administrator:
+
+   ```powershell
+   & "$env:ProgramFiles\WinFleet\winfleet-agent.exe" restore-allow
+   ```
+
+   Heißt ein Profilordner unter `C:\Users` jetzt anders, je Nutzer `-user alt=neu` anhängen, etwa `-user anna=anna.schmidt`. Das gilt 24 Stunden; `restore-allow -off` beendet es früher.
+6. Auf der Seite **Alter PC** einen Stand durchsuchen und bei den gewünschten Ordnern **An den alten Ort …** wählen. Vorhandenes bleibt; liegt am Ziel schon etwas anderes, kommt die gesicherte Fassung nach `C:\WinFleet-Wiederherstellung`. AppData kommt nur mit, wenn ein Ordner darin gewählt ist. Programme installiert WinFleet nicht mit; das geht unter **Software**.
+
 ## 5. Sicherung
 
 Eine Sicherung enthält Datenbank, CA, TOTP-Schlüssel und Releases, also alles für einen neuen Server, den die PCs ohne Neuinstallation annehmen. Sie ist mit einer Passphrase verschlüsselt.
@@ -76,6 +92,24 @@ Eine Sicherung enthält Datenbank, CA, TOTP-Schlüssel und Releases, also alles 
 5. Mail bei Problemen (empfohlen), etwa bei überfälliger Sicherung, einem verfügbaren Update oder einem gescheiterten Server-Update: einrichten im Anhang, `notify-mail`.
 
 ## 6. Wiederherstellung
+
+**Dateien der PCs, wenn der Server und seine Sicherung fehlen:** Die Platte mit der Datensicherung oder ihre Kopie an einen Rechner anschließen und `winfleet-restore-<version>.exe` in einer PowerShell starten. Das Programm fragt den Wiederherstellungscode vom Druckblatt ab und liest nur:
+
+```powershell
+.\winfleet-restore-<version>.exe list -repo F:\WinFleet-Backup
+.\winfleet-restore-<version>.exe restore -repo F:\WinFleet-Backup -to D:\Zurueck <stand> C:\Users\anna\Documents
+```
+
+`list` zeigt die Stände mit ihrer ID. Laden Sie das Programm am besten jetzt schon und legen Sie es zum Druckblatt. Läuft der Server noch, geht alles im Webinterface.
+
+**Virtuelle Maschine auf einem anderen Hyper-V-Host starten:** Auf dem neuen Host die Platte mit der Datensicherung anschließen und eine PowerShell **als Administrator** öffnen. Den passenden Aufruf mit der ID des Stands zeigt auch das Webinterface: PC-Detail des alten Hosts → Sicherung → **Alle Details**.
+
+```powershell
+.\winfleet-restore-<version>.exe vms -repo F:\WinFleet-Backup <stand>
+.\winfleet-restore-<version>.exe vm -repo F:\WinFleet-Backup -to D:\VMs\Buchhaltung <stand> Buchhaltung
+```
+
+Die VM läuft danach aus dem Zielordner; er muss also bleiben. Sie startet nicht von selbst: Hinweise lesen, in den Einstellungen einen virtuellen Switch wählen, dann starten. Läuft die alte VM noch, nie beide zugleich im selben Netz. Einzelne Dateien aus einer VM holt `vm-files` statt `vm`: Es hängt die Festplatten schreibgeschützt ein, bis Sie die Eingabetaste drücken.
 
 **Auf einem neuen Rechner:** Paket entpacken, `winfleet-server.exe` doppelklicken, im Assistenten **Server aus einer Sicherung wiederherstellen** wählen und die `.wfbak` ins Fenster ziehen. Die Passphrase wird abgefragt. Bei den Namen dieselben wie beim alten Server angeben, zuerst den Alias.
 
@@ -102,6 +136,7 @@ Einen Release-Schlüssel braucht ein Admin nicht: Signiert wird beim Herausgeber
 
 ## 8. Laufender Betrieb
 
+- **Offene Updates sehen:** Jeder PC sucht einmal am Tag nach Windows-Updates und Programm-Updates, ohne sie zu installieren. Die **Übersicht** zeigt beide Zahlen oben und je PC; der Filter **nur mit offenen Updates** grenzt die Liste ein. Welche es sind, steht im PC-Detail, dort sucht **Jetzt suchen** sofort nach Windows-Updates.
 - **Admin verlässt das Team oder Handy verloren:** Menü → **Konto sperren oder entsperren**; alle Sitzungen enden sofort.
 - **Etwas stimmt nicht:** Menü → **Zustand prüfen** zeigt Dienst, Ports, PCs, Update und Befunde der Datensicherung. Für eine Fehlermeldung Menü → **Diagnosepaket erstellen**: Es zeigt vorher, was drin ist, und enthält weder Datenbank noch Schlüssel noch Tokens. Es enthält aber Protokolle mit Namen und IP-Adressen der PCs; vor dem Anhängen an eine öffentliche Meldung auf GitHub durchsehen.
 - **Neue Agent-Version in Stufen verteilen:**
