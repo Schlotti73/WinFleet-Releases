@@ -1,10 +1,10 @@
 {
   "kind": "channel",
   "channel": "vorschau",
-  "version": "0.10.2",
-  "file": "winfleet-0.10.2.zip",
-  "url": "https://github.com/Schlotti73/WinFleet-Releases/releases/download/v0.10.2/winfleet-0.10.2.zip",
-  "size": 273260615,
-  "sha256": "2ca06da59e431fb26bf2f2eaf847aa08d8c66778e0f419a0cd8dd0e65fbdcef7",
-  "created": "2026-12-26T12:08:54Z"
+  "version": "0.10.3",
+  "file": "winfleet-0.10.3.zip",
+  "url": "https://github.com/Schlotti73/WinFleet-Releases/releases/download/v0.10.3/winfleet-0.10.3.zip",
+  "size": 273506848,
+  "sha256": "287cbdcabad7f02e5fac6b3fb6c19dba1b2bbd66f82120f73f8ac5bdb225a7d1",
+  "created": "2026-12-26T16:57:59Z"
 }
