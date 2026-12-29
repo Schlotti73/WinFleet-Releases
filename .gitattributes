@@ -1,0 +1,3 @@
+# Signierte Dateien byte-genau lassen: kein Umwandeln der Zeilenenden.
+*.json -text
+*.sig -text
