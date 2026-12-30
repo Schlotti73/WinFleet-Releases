@@ -120,7 +120,7 @@ Nach einem Update des Servers liest er die vorhandenen Stände im Hintergrund ei
 
 Die VM läuft danach aus dem Zielordner; er muss also bleiben. Sie startet nicht von selbst: Hinweise lesen, in den Einstellungen einen virtuellen Switch wählen, dann starten. Läuft die alte VM noch, nie beide zugleich im selben Netz. Einzelne Dateien aus einer VM holt `vm-files` statt `vm`: Es hängt die Festplatten schreibgeschützt ein, bis Sie die Eingabetaste drücken.
 
-**Auf einem neuen Rechner:** Paket entpacken, `winfleet-server.exe` doppelklicken, im Assistenten **Server aus einer Sicherung wiederherstellen** wählen und die `.wfbak` ins Fenster ziehen. Die Passphrase wird abgefragt. Bei den Namen dieselben wie beim alten Server angeben, zuerst den Alias.
+**Auf einem neuen Rechner:** Paket entpacken, `winfleet-server.exe` doppelklicken, im Assistenten **Server aus einer Sicherung wiederherstellen** wählen und die `.wfbak` ins Fenster ziehen. Die Passphrase wird abgefragt. Bei den Namen dieselben wie beim alten Server angeben, zuerst den Alias; ab 0.10.12 schlägt der Assistent sie aus der Sicherung vor.
 
 **Auf demselben Server:** Menü → **Wiederherstellen aus einer Sicherung**. Der Dienst wird kurz gestoppt; der jetzige Datenordner bleibt umbenannt daneben liegen (`data.vor-wiederherstellung-…`) und kann gelöscht werden, wenn alles läuft.
 
@@ -128,7 +128,7 @@ Danach:
 
 1. Den angezeigten Fingerabdruck der CA mit dem notierten vergleichen.
 2. Den Alias im DNS auf den neuen Server zeigen lassen. Die PCs verbinden sich mit der Adresse aus ihrem Beitritt.
-3. Menü → **Sicherung einrichten** und die Passphrase erneut setzen, denn sie gehört nicht zur Sicherung. Zeitplan und Mail kommen mit der Sicherung zurück.
+3. Menü → **Sicherung einrichten** und die Passphrase erneut setzen, denn sie gehört nicht zur Sicherung (ab 0.10.12 fragt WinFleet gleich nach dem Wiederherstellen danach). Zeitplan und Mail kommen mit der Sicherung zurück.
 4. Unter **PCs** prüfen, ob sich alle PCs wieder melden (spätestens nach ein paar Minuten).
 
 ## 7. Geheimnisse
