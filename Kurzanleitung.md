@@ -89,7 +89,8 @@ Eine Sicherung enthält Datenbank, CA, TOTP-Schlüssel und Releases, also alles 
 2. Der Dienst sichert täglich ab 03:00, holt einen verpassten Termin nach dem Start nach, versucht es nach einem Fehlschlag stündlich erneut und behält 14 Stände. Ältere löscht er selbst, aber nur seine eigenen (`winfleet-JJJJMMTT-HHMMSS.wfbak`).
 3. Am nächsten Morgen prüfen: Im **Audit-Log** steht `server.backup` vom Nutzer `dienst`, ein Fehlschlag als `server.backup-failed`. Die Seite **Speicher** zeigt den Stand. Ist die letzte Sicherung älter als 2 Tage, erscheint „Serversicherung veraltet“ unter „Braucht Aufmerksamkeit“.
 4. Vor einem Eingriff von Hand: Menü → **Jetzt sichern**.
-5. Mail bei Problemen (empfohlen), etwa bei überfälliger Sicherung, einem verfügbaren Update oder einem gescheiterten Server-Update: einrichten im Anhang, `notify-mail`.
+5. Festplatten im Blick behalten: Ab 0.12.1 prüft der Server einmal am Tag, was Windows über seine Festplatten und die der Datensicherung weiß, und zeigt es auf der Seite **Speicher**. Steht dort „bald ersetzen“, die Platte tauschen; bei wiederholten Zugriffen zuerst Kabel und Stromversorgung prüfen und USB-Platten direkt am Server anschließen, nicht über Hub oder Dockingstation. Netzlaufwerke prüft WinFleet nicht.
+6. Mail bei Problemen (empfohlen), etwa bei überfälliger Sicherung, einer auffälligen Festplatte, einem verfügbaren Update oder einem gescheiterten Server-Update: einrichten im Anhang, `notify-mail`.
 
 ## 6. Wiederherstellung
 
